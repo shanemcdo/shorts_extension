@@ -1,5 +1,10 @@
 const BASE_URL = 'shanemcd.net/since/';
 
+const enabled_features = {
+	'scrolling': false,
+	'suggestions': false,
+}
+
 async function closeCurrentTab() {
 	// https://developer.chrome.com/docs/extensions/reference/api/tabs#get_the_current_tab
 	let queryOptions = { active: true, lastFocusedWindow: true };
@@ -43,6 +48,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 			break;
 	case 'resetMindlessScrolling':
 			resetMindlessScrolling();
+			sendResponse(null);
+			break;
+	case 'isEnabled':
+			sendResponse(enabled_features[request.featureName] ?? false);
+			break;
+	case 'setEnabled':
+			enabled_features[request.featureName] = request.isEnabled;
 			sendResponse(null);
 			break;
 	default:

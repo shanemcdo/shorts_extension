@@ -30,7 +30,7 @@ body {
 	padding: 1rem;
 	background: var(--bg);
 	color: var(--fg);
-	width: 40rem;
+	width: 20rem;
 }
 
 input,
@@ -38,4 +38,10 @@ button {
 	border: 1px solid var(--border);
 	background: var(--bg);
 	color: var(--fg);
+}
+
+.checkbox-grid {
+	width: 10rem;
+	display: grid;
+	grid-template-columns: repeat(2, auto);
 }

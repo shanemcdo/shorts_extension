@@ -184,6 +184,13 @@ async function resetMindlessScrollingBookmark() {
 	await chrome.runtime.sendMessage({ type: 'resetMindlessScrolling'});
 }
 
+async function featureIsEnabled(featureName) {
+	return await chrome.runtime.sendMessage({
+		type: 'isEnabled',
+		featureName,
+	});
+}
+
 function removeSuggestions() {
 	const remove = item => item.remove();
 	document.querySelectorAll('div.ytd-rich-grid-renderer').forEach(remove);
@@ -194,9 +201,11 @@ function shortsDisableScroll() {
 	document.querySelector('#shorts-inner-container').style.overflow = 'hidden';
 }
 
-(() => {
+(async () => {
 	setInterval(async () => {
-		shortsDisableScroll();
+		if(!await featureIsEnabled('scrolling')) {
+			shortsDisableScroll();
+		}
 		const video = getVideo();
 		if(video?.src !== prev_video_src) {
 			prev_video_src = video?.src;
@@ -214,12 +223,14 @@ function shortsDisableScroll() {
 		}
 	}, 100);
 
-	setInterval(() => {
-		if(
-			document.location.pathname.includes('/results')
-			|| document.location.pathname.includes('/playlist')
-			|| document.location.pathname.includes('/@')
-		) return;
-		removeSuggestions();
-	}, 100);
+	if(!await featureIsEnabled('suggestions')) {
+		setInterval(() => {
+			if(
+				document.location.pathname.includes('/results')
+				|| document.location.pathname.includes('/playlist')
+				|| document.location.pathname.includes('/@')
+			) return;
+			removeSuggestions();
+		}, 100);
+	}
 })();
