@@ -191,20 +191,32 @@ async function featureIsEnabled(featureName) {
 	});
 }
 
-function removeSuggestions() {
-	const remove = item => item.remove();
-	document.querySelectorAll('div.ytd-rich-grid-renderer').forEach(remove);
-	document.querySelectorAll('div.ytd-item-section-renderer').forEach(remove);
+function hideSuggestions() {
+	const hide = item => item.style.display = 'none';
+	document.querySelectorAll('div.ytd-rich-grid-renderer').forEach(hide);
+	document.querySelectorAll('div.ytd-item-section-renderer').forEach(hide);
+}
+
+function showSuggestions() {
+	const show = item => item.style.display = '';
+	document.querySelectorAll('div.ytd-rich-grid-renderer').forEach(show);
+	document.querySelectorAll('div.ytd-item-section-renderer').forEach(show);
 }
 
 function shortsDisableScroll() {
 	document.querySelector('#shorts-inner-container').style.overflow = 'hidden';
 }
 
+function shortsEnableScroll() {
+	document.querySelector('#shorts-inner-container').style.overflow = '';
+}
+
 (async () => {
 	setInterval(async () => {
 		if(!await featureIsEnabled('scrolling')) {
 			shortsDisableScroll();
+		} else {
+			shortsEnableScroll();
 		}
 		const video = getVideo();
 		if(video?.src !== prev_video_src) {
@@ -223,14 +235,16 @@ function shortsDisableScroll() {
 		}
 	}, 100);
 
-	if(!await featureIsEnabled('suggestions')) {
-		setInterval(() => {
-			if(
-				document.location.pathname.includes('/results')
-				|| document.location.pathname.includes('/playlist')
-				|| document.location.pathname.includes('/@')
-			) return;
-			removeSuggestions();
-		}, 100);
-	}
+	setInterval(async () => {
+		if(
+			document.location.pathname.includes('/results')
+			|| document.location.pathname.includes('/playlist')
+			|| document.location.pathname.includes('/@')
+			|| await featureIsEnabled('suggestions')
+		) {
+			showSuggestions();
+		} else {
+			hideSuggestions();
+		}
+	}, 100);
 })();
