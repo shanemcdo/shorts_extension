@@ -131,13 +131,6 @@ function removePopup() {
 	popup = null;
 }
 
-async function closeCurrentTab() {
-	chrome.runtime.sendMessage({
-		type: 'closeCurrentTab',
-	});
-}
-
-
 function giveFiveMinutes() {
 	setTimeout(() => {
 		state = State.DONE_WAITING;
@@ -174,21 +167,6 @@ function pauseVideo() {
 	for(const video of videos) {
 		video.pause();
 	}
-}
-
-async function hasMindlessScrollingBookmark() {
-	return await chrome.runtime.sendMessage({ type: 'hasMindlessScrolling'});
-}
-
-async function resetMindlessScrollingBookmark() {
-	await chrome.runtime.sendMessage({ type: 'resetMindlessScrolling'});
-}
-
-async function featureIsEnabled(featureName) {
-	return await chrome.runtime.sendMessage({
-		type: 'isEnabled',
-		featureName,
-	});
 }
 
 function hideSuggestions() {
