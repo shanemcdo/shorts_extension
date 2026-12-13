@@ -40,6 +40,11 @@ button {
 	color: var(--fg);
 }
 
+input[type="button"],
+button {
+	cursor: pointer;
+}
+
 .checkbox-grid {
 	width: 10rem;
 	display: grid;
