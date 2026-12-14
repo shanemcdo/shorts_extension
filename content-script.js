@@ -182,11 +182,17 @@ function showSuggestions() {
 }
 
 function shortsDisableScroll() {
-	document.querySelector('#shorts-inner-container').style.overflow = 'hidden';
+	shortsSetScroll(false);
 }
 
 function shortsEnableScroll() {
-	document.querySelector('#shorts-inner-container').style.overflow = '';
+	shortsSetScroll(true);
+}
+
+function shortsSetScroll(isEnabled) {
+	const el = document.querySelector('#shorts-inner-container');
+	if(!el) return;
+	el.style.overflow = isEnabled ? '' : 'hidden';
 }
 
 (async () => {
