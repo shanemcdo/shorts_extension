@@ -33,11 +33,7 @@ async function resetMindlessScrolling() {
 };
 
 (async () => {
-	const result = await browser.storage.local.get(['scrolling', 'suggestions']);
-	const enabled_features = {
-		'scrolling': result.scrolling ?? false,
-		'suggestions': result.suggestions ?? false,
-	}
+	const enabled_features = await browser.storage.local.get(['scrolling', 'suggestions']);
 
 	chrome.runtime.onMessage.addListener(async (request, sender, sendResponse) => {
 		switch(request.type) {
