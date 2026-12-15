@@ -10,7 +10,8 @@
 	  "bookmarks",
 	  "activeTab",
 	  "tabs",
-	  "scripting"
+	  "scripting",
+	  "storage"
   ],
   "content_scripts": [{
 	  "matches": ["https://www.youtube.com/*"],

@@ -1,10 +1,5 @@
 const BASE_URL = 'shanemcd.net/since/';
 
-const enabled_features = {
-	'scrolling': false,
-	'suggestions': false,
-}
-
 async function closeCurrentTab() {
 	// https://developer.chrome.com/docs/extensions/reference/api/tabs#get_the_current_tab
 	let queryOptions = { active: true, lastFocusedWindow: true };
@@ -37,29 +32,38 @@ async function resetMindlessScrolling() {
 	await chrome.bookmarks.update(bookmark.id, { url: url.toString() });
 };
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-	switch(request.type) {
-	case 'closeCurrentTab':
-			closeCurrentTab();
-			sendResponse(null);
-			break;
-	case 'hasMindlessScrolling':
-			hasMindlessScrolling().then(sendResponse);
-			break;
-	case 'resetMindlessScrolling':
-			resetMindlessScrolling();
-			sendResponse(null);
-			break;
-	case 'isEnabled':
-			sendResponse(enabled_features[request.featureName] ?? false);
-			break;
-	case 'setEnabled':
-			enabled_features[request.featureName] = request.isEnabled;
-			sendResponse(null);
-			break;
-	default:
-		throw new Error(`Invalid request type ${type}`);
+(async () => {
+	const result = await browser.storage.local.get(['scrolling', 'suggestions']);
+	const enabled_features = {
+		'scrolling': result.scrolling ?? false,
+		'suggestions': result.suggestions ?? false,
 	}
-	// This needs to be here to allow async
-	return true;
-});
+
+	chrome.runtime.onMessage.addListener(async (request, sender, sendResponse) => {
+		switch(request.type) {
+			case 'closeCurrentTab':
+				closeCurrentTab();
+				sendResponse(null);
+				break;
+			case 'hasMindlessScrolling':
+				hasMindlessScrolling().then(sendResponse);
+				break;
+			case 'resetMindlessScrolling':
+				resetMindlessScrolling();
+				sendResponse(null);
+				break;
+			case 'isEnabled':
+				sendResponse(enabled_features[request.featureName] ?? false);
+				break;
+			case 'setEnabled':
+				enabled_features[request.featureName] = request.isEnabled;
+				await browser.storage.local.set({ [request.featureName]: request.isEnabled });
+				sendResponse(null);
+				break;
+			default:
+				throw new Error(`Invalid request type ${type}`);
+		}
+		// This needs to be here to allow async
+		return true;
+	});
+})();
